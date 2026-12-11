@@ -58,6 +58,7 @@ public class ModuleAuthorizationFilter(AppDbContext db) : IAsyncAuthorizationFil
             "TanChauInpatient" or "TanChauOutpatient" => read ? ["hospital", "stats"] : ["hospital"],
             "MedicalRecords" => read ? ["record", "stats"] : ["record"],
             "CommuneSubjects" => ["people"],
+            "OutOfArea" => ["data-processing"],
             "TanHoa" or "TanHoaNk" or "TanHoaPaidKsk" or "TanHoaAdmissionTc" => read ? ["tan-hoa", "stats"] : ["tan-hoa"],
             "OfficeMeetings" => ["office"],
             "OfficeMeetingDisplaySettings" => ["office"],

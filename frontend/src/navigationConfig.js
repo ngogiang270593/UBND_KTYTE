@@ -28,6 +28,7 @@ export const appModules = [
     { key: "ttytKvTcImport", label: "Import tổng khám TTYTKVTC", icon: "📥" },
     { key: "updatedInformationImport", label: "Import thông tin cập nhật", icon: "📥" },
     { key: "healthDataProcessing", label: "Data khám sức khỏe", icon: "🩺" },
+    { key: "outOfAreaProcessing", label: "Xử lý ngoài địa bàn", icon: "📍" },
   ]},
   { id: "stats", title: "Thống kê", icon: "📉", links: [
     { key: "consolidatedList", label: "Tổng hợp danh sách", icon: "📊" },

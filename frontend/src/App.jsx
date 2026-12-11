@@ -28,6 +28,7 @@ import CommuneSubjectImportPage from "./CommuneSubjectImportPage";
 import CommuneSubjectListPage from "./CommuneSubjectListPage";
 import DashboardHome from "./DashboardHome";
 import HealthDataProcessingPage from "./HealthDataProcessingPage";
+import OutOfAreaMenuPage from "./OutOfAreaMenuPage";
 import ElderlyImportPage from "./ElderlyImportPage";
 import TtytKvTcImportPage from "./TtytKvTcImportPage";
 import UpdatedInformationImportPage from "./UpdatedInformationImportPage";
@@ -157,6 +158,7 @@ function App() {
     if (activePage === "changePassword") return <ChangePasswordPage />;
     if (activePage === "catalog") return <CatalogPage />;
     if (activePage === "healthDataProcessing") return <HealthDataProcessingPage />;
+    if (activePage === "outOfAreaProcessing") return <OutOfAreaMenuPage />;
     if (activePage === "elderlyImport") return <ElderlyImportPage />;
     if (activePage === "ttytKvTcImport") return <TtytKvTcImportPage />;
     if (activePage === "updatedInformationImport") return <UpdatedInformationImportPage />;

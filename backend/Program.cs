@@ -168,6 +168,11 @@ using (var scope = app.Services.CreateScope())
             ALTER TABLE "OfficeMeetingDisplaySettings" ADD COLUMN IF NOT EXISTS "DisplayPeriod" text NOT NULL DEFAULT 'day';
             ALTER TABLE "OfficeMeetingDisplaySettings" ADD COLUMN IF NOT EXISTS "BackgroundImageData" bytea NULL;
             ALTER TABLE "OfficeMeetingDisplaySettings" ADD COLUMN IF NOT EXISTS "BackgroundImageContentType" text NULL;
+            ALTER TABLE "OutOfAreaRecords" ADD COLUMN IF NOT EXISTS "ListType" text NOT NULL DEFAULT 'outOfArea';
+            ALTER TABLE "OutOfAreaRecords" ADD COLUMN IF NOT EXISTS "NgayKham" text NOT NULL DEFAULT '';
+            ALTER TABLE "OutOfAreaRecords" ADD COLUMN IF NOT EXISTS "NamSinh" text NOT NULL DEFAULT '';
+            ALTER TABLE "OutOfAreaRecords" ADD COLUMN IF NOT EXISTS "ThanhTien" text NOT NULL DEFAULT '';
+            ALTER TABLE "OutOfAreaRecords" ADD COLUMN IF NOT EXISTS "NgayVao" text NOT NULL DEFAULT '';
             """);
         db.Database.ExecuteSqlRaw("""
             CREATE OR REPLACE FUNCTION unicode_lower(value text)
@@ -360,6 +365,15 @@ using (var scope = app.Services.CreateScope())
             GioiTinh TEXT NOT NULL, Cccd TEXT NOT NULL, DiaChi TEXT NOT NULL,
             NgayVao TEXT NOT NULL, SourceFileName TEXT NOT NULL, ImportedAt TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS OutOfAreaRecords (
+            Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            ListType TEXT NOT NULL DEFAULT 'outOfArea', Stt TEXT NOT NULL, NgayKham TEXT NOT NULL,
+            HoTen TEXT NOT NULL, GioiTinh TEXT NOT NULL, NgaySinh TEXT NOT NULL, NamSinh TEXT NOT NULL,
+            Cccd TEXT NOT NULL, DiaChi TEXT NOT NULL, ThanhTien TEXT NOT NULL, GhiChu TEXT NOT NULL,
+            NgayVao TEXT NOT NULL, DiaChiKhamSucKhoe TEXT NOT NULL,
+            SourceFileName TEXT NOT NULL, ImportedAt TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS IX_OutOfAreaRecords_Cccd ON OutOfAreaRecords (Cccd);
         CREATE TABLE IF NOT EXISTS ExaminationNumbers (
             CustomerId INTEGER NOT NULL PRIMARY KEY,
             ExaminationDate TEXT NOT NULL,
@@ -369,6 +383,26 @@ using (var scope = app.Services.CreateScope())
         CREATE UNIQUE INDEX IF NOT EXISTS IX_ExaminationNumbers_ExaminationDate_Number
             ON ExaminationNumbers (ExaminationDate, Number);
         """);
+    using (var command = db.Database.GetDbConnection().CreateCommand())
+    {
+        command.CommandText = "PRAGMA table_info('OutOfAreaRecords');";
+        db.Database.OpenConnection();
+        var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using (var reader = command.ExecuteReader())
+            while (reader.Read()) columns.Add(reader.GetString(1));
+        db.Database.CloseConnection();
+        if (!columns.Contains("ListType"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE OutOfAreaRecords ADD COLUMN ListType TEXT NOT NULL DEFAULT 'outOfArea';");
+        if (!columns.Contains("NgayKham"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE OutOfAreaRecords ADD COLUMN NgayKham TEXT NOT NULL DEFAULT '';");
+        if (!columns.Contains("NamSinh"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE OutOfAreaRecords ADD COLUMN NamSinh TEXT NOT NULL DEFAULT '';");
+        if (!columns.Contains("ThanhTien"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE OutOfAreaRecords ADD COLUMN ThanhTien TEXT NOT NULL DEFAULT '';");
+        if (!columns.Contains("NgayVao"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE OutOfAreaRecords ADD COLUMN NgayVao TEXT NOT NULL DEFAULT '';");
+        db.Database.ExecuteSqlRaw("CREATE INDEX IF NOT EXISTS IX_OutOfAreaRecords_ListType ON OutOfAreaRecords (ListType);");
+    }
     using (var command = db.Database.GetDbConnection().CreateCommand())
     {
         command.CommandText = "PRAGMA table_info('ElderlyRecords');";
